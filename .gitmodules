@@ -1,0 +1,4 @@
+[submodule "src/libs/REPLACE_SHARED"]
+	path = src/libs/REPLACE_SHARED
+	url = git@github.com:REPLACE_URL/REPLACE_SHARED.git
+	branch = main
