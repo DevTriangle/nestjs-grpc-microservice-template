@@ -1,17 +1,23 @@
+import 'dotenv/config'
+
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from './modules/app/app.module'
 import { MicroserviceOptions, Transport } from '@nestjs/microservices'
-import { BadRequestException, ValidationError, ValidationPipe } from '@nestjs/common'
+import { BadRequestException, ConsoleLogger, ValidationError, ValidationPipe } from '@nestjs/common'
 import { ReflectionService } from '@grpc/reflection'
 import { AppLogger, formatErrors, getInitProtoFiles } from 'nestjs-typeorm-shared'
 
+const logger = process.env.DISABLE_LOGGER === 'true' ? new ConsoleLogger() : new AppLogger()
+
+// Запуск gRPC-сервера с reflection и общей валидацией запросов.
 async function bootstrap(): Promise<void> {
   const { packages, protoPaths, includeDir } = getInitProtoFiles({
-    dirPath: './libs/asur-task-shared-types/src/proto/',
+    dirPath: './libs/node-grpc-shared-lib-template/src/proto/',
   })
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {
-    logger: process.env.DISABLE_LOGGER === 'true' ? undefined : new AppLogger(),
+    logger,
     transport: Transport.GRPC,
     options: {
       package: packages,
@@ -41,13 +47,15 @@ async function bootstrap(): Promise<void> {
       forbidUnknownValues: true,
       exceptionFactory: (validationErrors: ValidationError[] = []): BadRequestException => {
         try {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
           const formattedErrors = formatErrors(validationErrors)
 
           return new BadRequestException(formattedErrors, {
             description: 'errors.bad_request',
           })
         } catch (error) {
-          console.log(error)
+          logger.error('Validation error formatting failed', { error })
+
           return new BadRequestException([], {
             description: 'errors.bad_request',
           })
@@ -59,4 +67,7 @@ async function bootstrap(): Promise<void> {
   await app.listen()
 }
 
-void bootstrap()
+void bootstrap().catch((error: unknown) => {
+  logger.error('Service bootstrap failed', { error })
+  process.exit(1)
+})

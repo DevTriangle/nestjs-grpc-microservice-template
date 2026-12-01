@@ -5,7 +5,7 @@
   "compilerOptions": {
     "deleteOutDir": true,
     "assets": [
-      { "include": "**/*.proto", "watchAssets": true },
+      { "include": "libs/node-grpc-shared-lib-template/src/proto/**/*.proto", "watchAssets": true },
       { "include": "i18n/**/*", "watchAssets": true, "outDir": "dist" }
     ],
     "watchAssets": true

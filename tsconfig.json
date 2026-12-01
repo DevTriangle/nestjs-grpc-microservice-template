@@ -28,11 +28,18 @@
     "exactOptionalPropertyTypes": false,
 
     "paths": {
-      "@shared/*": ["./src/libs/erp-file-shared-types/src/*"],
-
+      "@shared/*": ["./src/libs/node-grpc-shared-lib-template/src/*"],
       "@common/*": ["./src/common/*"],
       "@config/*": ["./src/config/*"],
       "@modules/*": ["./src/modules/*"]
     }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist", "scripts/**/*"],
+  "watchOptions": {
+    "watchFile": "fixedPollingInterval",
+    "fallbackPolling": "dynamicPriority",
+    "synchronousWatchDirectory": true,
+    "excludeDirectories": ["**/node_modules", "dist"]
   }
 }
