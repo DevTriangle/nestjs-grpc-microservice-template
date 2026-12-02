@@ -17,7 +17,9 @@
     "migration:run:all": "typeorm-ts-node-commonjs migration:run -d ./dist/config/migrations-data-source.js",
     "migration:revert": "typeorm-ts-node-commonjs migration:revert -d ./dist/config/migrations-data-source.js",
     "migration:generate": "npm run typeorm migration:generate ./src/db/migrations/%npm_config_name%",
-    "migration:create": "npx typeorm migration:create ./src/db/migrations/%npm_config_name%"
+    "migration:create": "npx typeorm migration:create ./src/db/migrations/%npm_config_name%",
+    "proto:init": "cd src/libs/REPLACE_SHARED/src/proto && npm i",
+    "proto:generate": "cd src/libs/REPLACE_SHARED/src/proto && npm run proto:generate"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.7",
